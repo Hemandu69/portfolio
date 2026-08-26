@@ -13,6 +13,8 @@ const envSchema = z.object({
   RESEND_API_KEY: z.string().min(1, "RESEND_API_KEY is required"),
   CONTACT_EMAIL: z.string().email("CONTACT_EMAIL must be a valid destination email address"),
   FROM_EMAIL: z.string().min(1, "FROM_EMAIL is required (e.g., Hemandu <hello@hemandu.com>)"),
+  GEMINI_API_KEY: z.string().optional().default(""),
+  GEMINI_MODEL: z.string().default("gemini-3.6-flash"),
 });
 
 const validateEnv = () => {

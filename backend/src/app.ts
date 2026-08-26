@@ -3,6 +3,7 @@ import cors, { type CorsOptions } from "cors";
 import helmet from "helmet";
 import { env } from "./config/env.js";
 import contactRoutes from "./routes/contact.routes.js";
+import consoleRoutes from "./routes/console.routes.js";
 import { notFoundHandler, errorHandler } from "./middleware/error.middleware.js";
 import { sendSuccess } from "./utils/response.js";
 
@@ -64,6 +65,9 @@ export const createApp = (): Express => {
 
   // Contact routes
   app.use("/api/contact", contactRoutes);
+
+  // Developer Console AI chat routes
+  app.use("/api/developer-console", consoleRoutes);
 
   // 404 handler for unknown routes
   app.use(notFoundHandler);

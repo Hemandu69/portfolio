@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 
+import { getConsoleResponse } from "@/data/devConsoleResponses";
+
 const randomStatusMessages = [
   "Congratulations. You found the thing nobody was supposed to find.",
   "Security level: decorative.",
@@ -14,10 +16,23 @@ const randomStatusMessages = [
   "Everything is under control. Probably.",
 ];
 
+const LOADING_MESSAGES = [
+  "[HEMANDU_OS] consulting questionable intelligence...",
+  "[HEMANDU_OS] searching the forbidden documentation...",
+  "[HEMANDU_OS] pretending this was planned...",
+  "[HEMANDU_OS] compiling an unnecessarily confident response...",
+  "[HEMANDU_OS] asking the internet's least trustworthy developer...",
+];
+
+function getRandomLoadingMessage(): string {
+  return LOADING_MESSAGES[Math.floor(Math.random() * LOADING_MESSAGES.length)];
+}
+
 interface CommandEntry {
   id: string;
   command?: string;
   output: string;
+  isLoading?: boolean;
 }
 
 export default function DevConsole() {
@@ -27,10 +42,21 @@ export default function DevConsole() {
   const [commandHistory, setCommandHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState<number>(-1);
   const [logs, setLogs] = useState<CommandEntry[]>([]);
+  const [isPending, setIsPending] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
   const shouldReduceMotion = useReducedMotion();
+
+  const handleClose = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    setIsPending(false);
+    setIsOpen(false);
+  };
 
   // Handle open / close & shortcuts
   useEffect(() => {
@@ -51,7 +77,11 @@ export default function DevConsole() {
       ) {
         if (!isTypingInInput) {
           e.preventDefault();
-          setIsOpen((prev) => !prev);
+          if (isOpen) {
+            handleClose();
+          } else {
+            setIsOpen(true);
+          }
         }
         return;
       }
@@ -59,7 +89,7 @@ export default function DevConsole() {
       // Close on Escape if open
       if (e.key === "Escape" && isOpen) {
         e.preventDefault();
-        setIsOpen(false);
+        handleClose();
       }
     };
 
@@ -117,146 +147,130 @@ export default function DevConsole() {
     }
   }, [logs]);
 
-  const executeCommand = (cmd: string) => {
-    const trimmed = cmd.trim().toLowerCase();
-    let response = "";
-
-    if (!trimmed) return;
+  const executeCommand = async (cmd: string) => {
+    const trimmed = cmd.trim();
+    if (!trimmed || isPending) return;
 
     // Add to history
     setCommandHistory((prev) => [...prev, cmd]);
     setHistoryIndex(-1);
 
-    switch (trimmed) {
-      case "help":
-        response = `Available commands:
+    const res = getConsoleResponse(trimmed);
 
-about     — discover who caused this
-status    — check current damage
-skills    — inspect questionable abilities
-coffee    — check caffeine levels
-projects  — investigate suspicious side projects
-sudo      — absolutely not
-clear     — erase your mistakes
-exit      — leave before things escalate`;
-        break;
-
-      case "status":
-        response = `SYSTEM STATUS
-
-Brain: operational
-Motivation: intermittent
-Coffee: insufficient
-Tabs: concerning
-Bugs: emotionally supported
-Production confidence: optimistic`;
-        break;
-
-      case "about":
-        response = `Hemandu.
-
-Full-stack developer.
-AI/ML student.
-Professional overthinker.
-Occasional builder of things that started as "this will take five minutes."`;
-        break;
-
-      case "skills":
-        response = `Detected skills:
-
-React
-Next.js
-TypeScript
-Node.js
-REST APIs
-MongoDB
-WordPress
-AI/ML
-
-Additional skill detected:
-
-Making simple things unnecessarily interesting.`;
-        break;
-
-      case "coffee":
-        response = `Caffeine level: CRITICAL
-
-Recommendation:
-Acquire coffee immediately.`;
-        break;
-
-      case "projects":
-        response = `Several suspicious projects detected.
-
-Some are useful.
-Some started at 2 AM.
-One probably should not exist.`;
-        break;
-
-      case "sudo":
-        response = `Nice try.
-
-You are not getting root access.`;
-        break;
-
-      case "eggs": {
-        let discovered = 0;
-        try {
-          const saved = localStorage.getItem("hemandu-easter-eggs");
-          if (saved) discovered = JSON.parse(saved).length;
-        } catch {
-          // ignore
-        }
-        const total = 10;
-        response = `EASTER EGG DATABASE
-
-Status:
-Classified
-
-Reason:
-Because you cannot be trusted.
-
-Known discoveries:
-${discovered}
-
-Remaining:
-${Math.max(0, total - discovered)}
-
-Recommendation:
-Go outside.`;
-        break;
-      }
-
-      case "clear":
-        setLogs([]);
-        setInputValue("");
-        return;
-
-      case "exit":
-        setIsOpen(false);
-        setInputValue("");
-        return;
-
-      case "42":
-        response = `THE ANSWER HAS BEEN FOUND.
-
-Unfortunately, nobody knows what the question was.`;
-        break;
-
-      default:
-        response = `Command not recognized: "${trimmed}". Type "help" for available commands.`;
-        break;
+    if (res.action === "exit") {
+      handleClose();
+      setInputValue("");
+      return;
     }
+
+    if (res.action === "clear") {
+      setLogs([
+        {
+          id: Math.random().toString(36).slice(2),
+          command: cmd,
+          output: res.output,
+        },
+      ]);
+      setInputValue("");
+      return;
+    }
+
+    if (!res.isUnknownFallback) {
+      setLogs((prev) => [
+        ...prev,
+        { id: Math.random().toString(36).slice(2), command: cmd, output: res.output },
+      ]);
+      setInputValue("");
+      return;
+    }
+
+    // AI Request (Unknown / free-form input)
+    const entryId = Math.random().toString(36).slice(2);
+    const loadingText = getRandomLoadingMessage();
 
     setLogs((prev) => [
       ...prev,
-      { id: Math.random().toString(36).slice(2), command: cmd, output: response },
+      {
+        id: entryId,
+        command: cmd,
+        output: loadingText,
+        isLoading: true,
+      },
     ]);
     setInputValue("");
+    setIsPending(true);
+
+    try {
+      // Collect history (last 6 items)
+      const recentHistory: Array<{ role: "user" | "assistant"; content: string }> = [];
+      logs.slice(-6).forEach((log) => {
+        if (log.command) {
+          recentHistory.push({ role: "user", content: log.command });
+        }
+        if (log.output && !log.isLoading) {
+          recentHistory.push({ role: "assistant", content: log.output });
+        }
+      });
+
+      const baseUrl =
+        process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
+        (typeof window !== "undefined" && window.location.hostname === "localhost"
+          ? "http://localhost:5000"
+          : "https://portfolio.hemandu.com");
+      const endpoint = `${baseUrl}/api/developer-console/chat`;
+
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
+      // 26s: the backend budgets up to 12s per Gemini model attempt and may
+      // try two models in sequence before giving up, so an 8s client-side
+      // timeout was aborting requests the backend would have completed.
+      const timeoutId = setTimeout(() => controller.abort(), 26000);
+
+      const apiRes = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: trimmed, history: recentHistory }),
+        signal: controller.signal,
+      });
+
+      clearTimeout(timeoutId);
+      abortControllerRef.current = null;
+
+      const data = await apiRes.json().catch(() => null);
+
+      let finalReply = res.output; // fallback
+      if (apiRes.ok && data && data.success && data.data?.reply) {
+        finalReply = data.data.reply;
+      } else if (apiRes.status === 429) {
+        finalReply =
+          "[HEMANDU_OS]\n\nYou are chatting too fast. The terminal needs a moment to catch its breath.";
+      }
+
+      setLogs((prev) =>
+        prev.map((item) =>
+          item.id === entryId ? { ...item, output: finalReply, isLoading: false } : item
+        )
+      );
+    } catch (error) {
+      abortControllerRef.current = null;
+      let errorReply = res.output;
+      if (error instanceof Error && error.name === "AbortError") {
+        errorReply =
+          "[HEMANDU_OS]\n\nThe intelligence module timed out.\nApparently even the AI needs a coffee break.";
+      }
+
+      setLogs((prev) =>
+        prev.map((item) =>
+          item.id === entryId ? { ...item, output: errorReply, isLoading: false } : item
+        )
+      );
+    } finally {
+      setIsPending(false);
+    }
   };
 
   const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
+    if (e.key === "Enter" && !isPending) {
       executeCommand(inputValue);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
@@ -294,7 +308,7 @@ Unfortunately, nobody knows what the question was.`;
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
-          onClick={() => setIsOpen(false)}
+          onClick={handleClose}
           className="fixed inset-0 z-[9000] flex items-center justify-center bg-black/95 p-4 backdrop-blur-md sm:p-6 md:p-10"
         >
           {/* Main Modal Container */}
@@ -324,7 +338,7 @@ Unfortunately, nobody knows what the question was.`;
 
               <button
                 type="button"
-                onClick={() => setIsOpen(false)}
+                onClick={handleClose}
                 data-cursor="CLOSE"
                 className="flex items-center gap-1.5 rounded border border-line/40 px-2.5 py-1 text-[11px] uppercase tracking-wider text-mute transition-colors hover:border-lavender hover:text-paper"
               >
@@ -394,11 +408,17 @@ Unfortunately, nobody knows what the question was.`;
                 <input
                   ref={inputRef}
                   type="text"
+                  aria-label="Developer console command input"
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
                   onKeyDown={handleInputKeyDown}
-                  placeholder='type "help" for absolutely unnecessary information'
-                  className="w-full bg-transparent font-mono text-xs sm:text-sm text-paper placeholder:text-mute-dim/60 focus:outline-none"
+                  disabled={isPending}
+                  placeholder={
+                    isPending
+                      ? "consulting questionable intelligence..."
+                      : 'type "help" for absolutely unnecessary information'
+                  }
+                  className="w-full bg-transparent font-mono text-xs sm:text-sm text-paper placeholder:text-mute-dim/60 focus:outline-none disabled:opacity-50"
                 />
               </div>
 

@@ -15,3 +15,18 @@ export const contactRateLimiter = rateLimit({
     );
   },
 });
+
+export const consoleRateLimiter = rateLimit({
+  windowMs: 1 * 60 * 1000, // 1 minute window
+  max: 10, // Limit each IP to 10 console AI queries per minute
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (_req, res) => {
+    return sendError(
+      res,
+      "You are chatting too fast. The terminal needs a moment to catch its breath.",
+      undefined,
+      429
+    );
+  },
+});
