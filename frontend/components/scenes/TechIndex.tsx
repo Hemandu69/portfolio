@@ -10,8 +10,13 @@ import {
   categoryFeatureMap,
   TechItem,
 } from "@/data/techData";
+import { techAside } from "@/data/portfolio";
 import { TechIcons } from "./tech/TechIcons";
 import { cn } from "@/lib/utils";
+import RevealText from "@/components/motion/RevealText";
+import PinnedRail from "@/components/motion/PinnedRail";
+import ScrollCounter from "@/components/motion/ScrollCounter";
+import { DUR, EASE, VIEWPORT_TALL } from "@/lib/motion";
 
 export default function TechIndex() {
   const [activeCategory, setActiveCategory] = useState<string>("all");
@@ -62,17 +67,16 @@ export default function TechIndex() {
   return (
     <section
       id="stack"
-      className="relative bg-graphite px-6 py-24 sm:px-10 md:px-16 md:py-32 overflow-hidden border-t border-line/50"
+      className="relative bg-graphite px-6 py-24 sm:px-10 md:px-16 md:py-32 border-t border-line/50"
     >
-      {/* Background ambient lighting */}
-      <div
-        className="pointer-events-none absolute -left-40 top-1/4 h-96 w-96 rounded-full bg-lavender/5 blur-[140px]"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute -right-40 bottom-1/4 h-96 w-96 rounded-full bg-rust/5 blur-[140px]"
-        aria-hidden="true"
-      />
+      {/* Background ambient lighting.
+          The clip lives on this wrapper rather than on the section: an
+          overflow-hidden ancestor turns into the scrollport for position:sticky,
+          which would stop the spectrum rail below from pinning. */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div className="absolute -left-40 top-1/4 h-96 w-96 rounded-full bg-lavender/5 blur-[140px]" />
+        <div className="absolute -right-40 bottom-1/4 h-96 w-96 rounded-full bg-rust/5 blur-[140px]" />
+      </div>
 
       <div className="mx-auto max-w-6xl">
         {/* ================= SECTION HEADER ================= */}
@@ -89,15 +93,18 @@ export default function TechIndex() {
               <span>04 / ECOSYSTEM</span>
             </motion.div>
 
-            <motion.h2
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.6 }}
-              transition={{ duration: 0.8, delay: 0.1 }}
-              className="mt-3 font-display text-4xl sm:text-5xl md:text-6xl italic text-paper tracking-tight"
+            <RevealText
+              as="h2"
+              by="char"
+              delay={0.1}
+              stagger={0.05}
+              amount={0.6}
+              duration={DUR.base}
+              pad={0.14}
+              className="mt-3 block font-display text-4xl sm:text-5xl md:text-6xl italic text-paper tracking-tight"
             >
               I Use
-            </motion.h2>
+            </RevealText>
 
             <motion.p
               initial={{ opacity: 0, y: 15 }}
@@ -107,6 +114,16 @@ export default function TechIndex() {
               className="mt-2.5 font-mono text-xs sm:text-sm text-mute max-w-xl leading-relaxed"
             >
               The stuff between an empty repository and something that actually runs in production.
+            </motion.p>
+
+            <motion.p
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true, amount: 0.6 }}
+              transition={{ duration: 0.9, delay: 0.4 }}
+              className="mt-3 max-w-xl border-l border-line-strong pl-3 font-mono text-[10px] leading-relaxed text-mute-dim"
+            >
+              {techAside}
             </motion.p>
           </div>
 
@@ -329,7 +346,7 @@ export default function TechIndex() {
                   SUPPORTING & INTEGRATIONS
                 </span>
                 <span className="font-mono text-[10px] text-mute-dim">
-                  {otherItems.length - 4} additional technologies
+                  <ScrollCounter value={otherItems.length - 4} /> additional technologies
                 </span>
               </div>
 
@@ -421,34 +438,82 @@ export default function TechIndex() {
           {/* ARCHITECTURAL RANGE FLOW (ONLY IN ALL VIEW) */}
           {activeCategory === "all" && (
             <motion.div
-              layout
+              // No `layout` here, unlike its siblings: this block only ever
+              // mounts/unmounts (it never resizes), and a layout transform on an
+              // ancestor of the rail's position:sticky child makes the pin jitter.
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
-              viewport={{ once: true, amount: 0.4 }}
+              // The stage is ~2 viewports tall, so amount:0.4 could barely ever
+              // be satisfied — it would sit at opacity 0 well into the pin.
+              viewport={VIEWPORT_TALL}
               transition={{ duration: 0.7 }}
               className="border-t border-line/60 pt-8"
             >
-              <div className="mb-5 font-mono text-[10px] uppercase tracking-[0.25em] text-mute-dim">
-                FULL-STACK SPECTRUM FLOW
+              <div className="mb-5 flex items-baseline justify-between gap-4">
+                <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-mute-dim">
+                  FULL-STACK SPECTRUM FLOW
+                </span>
+                {/* Two hints, one per mode: the rail is driven by vertical
+                    scroll once it pins (lg+), and swiped by hand below that. */}
+                <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.2em] text-mute-dim">
+                  <span className="lg:hidden">swipe →</span>
+                  <span className="hidden lg:inline">scroll →</span>
+                </span>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-                {architecturalRange.map((item) => (
-                  <div
+
+              {/* Vertical scroll drives this sideways on desktop; on touch it
+                  degrades to an ordinary swipeable strip. */}
+              <PinnedRail runway={0.35}>
+                {architecturalRange.map((item, idx) => (
+                  <motion.div
                     key={item.step}
-                    className="relative border-l border-line-strong pl-3 py-1"
+                    // Cards off to the right are clipped by the rail viewport, so
+                    // they read as non-intersecting and reveal as they slide in.
+                    initial={{ opacity: 0, y: 26 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: DUR.base, ease: EASE.out }}
+                    data-cursor="LOOK"
+                    className="group flex w-[240px] shrink-0 cursor-default flex-col justify-center pr-6 sm:w-[280px] lg:w-[300px]"
                   >
-                    <div className="font-mono text-[10px] text-lavender font-semibold">
+                    {/* Oversized ghost numeral gives each card real vertical
+                        weight so the pinned stage doesn't read as a thin strip
+                        of text floating in an empty screen. Reacts on hover so
+                        the stage feels alive instead of just decorative. */}
+                    <span
+                      aria-hidden="true"
+                      className="block select-none font-display text-[20vw] italic leading-none text-paper/[0.05] transition-colors duration-500 group-hover:text-lavender/20 sm:text-[13vw] lg:text-[12vw]"
+                    >
                       {item.step}
+                    </span>
+                    <div className="relative -mt-6 border-l border-line-strong pl-4 py-1 transition-colors duration-300 group-hover:border-lavender/50 sm:-mt-10">
+                      <span className="absolute -left-[3px] top-2 block h-1.5 w-1.5 rounded-full bg-lavender transition-transform duration-300 group-hover:scale-150" />
+                      <div className="font-mono text-[10px] text-lavender font-semibold">
+                        {item.step}
+                      </div>
+                      <div className="font-display text-lg sm:text-xl italic text-paper mt-1">
+                        {item.label}
+                      </div>
+                      <div className="font-mono text-[11px] text-mute-dim mt-1.5 leading-relaxed">
+                        {item.desc}
+                      </div>
+
+                      {/* Deadpan aside, held closed until you hover — the
+                          section's small reward for actually poking at it. */}
+                      <div className="grid grid-rows-[0fr] opacity-0 transition-all duration-500 ease-out group-hover:mt-3 group-hover:grid-rows-[1fr] group-hover:opacity-100">
+                        <p className="overflow-hidden font-display italic text-xs leading-snug text-lavender/90">
+                          &ldquo;{item.joke}&rdquo;
+                        </p>
+                      </div>
+
+                      <div className="mt-4 font-mono text-[9px] uppercase tracking-[0.2em] text-mute-dim/60">
+                        {String(idx + 1).padStart(2, "0")} /{" "}
+                        {String(architecturalRange.length).padStart(2, "0")}
+                      </div>
                     </div>
-                    <div className="font-display text-xs sm:text-sm italic text-paper mt-0.5">
-                      {item.label}
-                    </div>
-                    <div className="font-mono text-[10px] text-mute-dim mt-0.5 leading-snug">
-                      {item.desc}
-                    </div>
-                  </div>
+                  </motion.div>
                 ))}
-              </div>
+              </PinnedRail>
             </motion.div>
           )}
         </div>

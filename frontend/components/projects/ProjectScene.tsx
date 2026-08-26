@@ -1,15 +1,34 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
+import { motion, useScroll, useTransform, AnimatePresence, type Variants } from "framer-motion";
 import Image from "next/image";
 import type { Project } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
+import RevealText from "@/components/motion/RevealText";
+import Magnetic from "@/components/motion/Magnetic";
+import ScrollCounter from "@/components/motion/ScrollCounter";
+import { DUR, EASE, STAGGER } from "@/lib/motion";
 
 const toneMap = {
   lavender: { text: "text-lavender", border: "border-lavender-dim/50", dot: "bg-lavender" },
   rust: { text: "text-rust", border: "border-rust/40", dot: "bg-rust" },
   mute: { text: "text-mute", border: "border-line-strong", dot: "bg-mute" },
+};
+
+/** Staged text beats — the block assembles in order instead of arriving at once. */
+const beat: Variants = {
+  hidden: { opacity: 0, y: 22 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: DUR.base, ease: EASE.out },
+  },
+};
+
+const beatGroup: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: STAGGER.base, delayChildren: 0.1 } },
 };
 
 export default function ProjectScene({
@@ -28,6 +47,11 @@ export default function ProjectScene({
 
   const imgScale = useTransform(scrollYProgress, [0, 0.5, 1], [0.86, 1, 1.08]);
   const imgY = useTransform(scrollYProgress, [0, 1], [40, -40]);
+  const imgClip = useTransform(
+    scrollYProgress,
+    [0, 0.18],
+    ["inset(0% 0% 100% 0%)", "inset(0% 0% 0% 0%)"]
+  );
   const textY = useTransform(scrollYProgress, [0, 1], [30, -30]);
   const tone = toneMap[project.tone];
   const primaryUrl = project.links?.[0]?.url || project.link?.url;
@@ -46,10 +70,17 @@ export default function ProjectScene({
         )}
       >
         {/* text block */}
-        <motion.div style={{ y: textY }} className="relative z-10 md:w-[38%]">
-          <div className="flex items-center gap-3">
+        <motion.div
+          style={{ y: textY }}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.35 }}
+          variants={beatGroup}
+          className="relative z-10 md:w-[38%]"
+        >
+          <motion.div variants={beat} className="flex items-center gap-3">
             <span className="font-mono text-xs text-mute-dim">
-              {project.index} / {project.tech.length} tools
+              {project.index} / <ScrollCounter value={project.tech.length} /> tools
             </span>
             {project.status && (
               <span
@@ -63,78 +94,109 @@ export default function ProjectScene({
                 {project.status}
               </span>
             )}
-          </div>
+          </motion.div>
 
-          <h3 className="mt-4 font-display text-[13vw] italic leading-[0.92] text-paper sm:text-[7vw] md:text-[4.4vw]">
-            {project.title.map((line) => (
-              <span key={line} className="block">
-                {line}
-              </span>
-            ))}
-          </h3>
+          {/* Title uncovers line by line from behind a mask. */}
+          <RevealText
+            as="h3"
+            by="line"
+            delay={0.15}
+            amount={0.35}
+            duration={DUR.slow}
+            pad={0.18}
+            className="mt-4 block font-display text-[13vw] italic leading-[0.92] text-paper sm:text-[7vw] md:text-[4.4vw]"
+          >
+            {project.title}
+          </RevealText>
 
-          <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-mute md:text-base">
+          <motion.p
+            variants={beat}
+            className="mt-6 max-w-sm text-[15px] leading-relaxed text-mute md:text-base"
+          >
             {project.description}
-          </p>
+          </motion.p>
 
           {project.note && (
-            <p className="mt-3 max-w-sm font-display italic text-xs text-paper/75 leading-relaxed">
+            <motion.p
+              variants={beat}
+              className="mt-3 max-w-sm font-display italic text-xs text-paper/75 leading-relaxed"
+            >
               &ldquo;{project.note}&rdquo;
-            </p>
+            </motion.p>
           )}
 
-          <div className="mt-6 flex flex-wrap gap-x-4 gap-y-2">
+          <motion.div
+            variants={{
+              hidden: {},
+              show: { transition: { staggerChildren: STAGGER.tight, delayChildren: 0.2 } },
+            }}
+            className="mt-6 flex flex-wrap gap-x-4 gap-y-2"
+          >
             {project.tech.map((t) => (
-              <span
+              <motion.span
                 key={t}
+                variants={{
+                  hidden: { opacity: 0, y: 12 },
+                  show: {
+                    opacity: 1,
+                    y: 0,
+                    transition: { duration: DUR.fast, ease: EASE.out },
+                  },
+                }}
                 className="font-mono text-[10px] uppercase tracking-[0.15em] text-mute-dim"
               >
                 {t}
-              </span>
+              </motion.span>
             ))}
-          </div>
+          </motion.div>
 
           {project.links && project.links.length > 0 ? (
-            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <motion.div
+              variants={beat}
+              className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3"
+            >
               {project.links.map((lnk) => (
+                <Magnetic key={lnk.label} strength={0.35}>
+                  <a
+                    href={lnk.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cursor="LOOK"
+                    aria-label={`${lnk.label} for ${project.title.join(" ")} (opens in a new tab)`}
+                    className={cn(
+                      "inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-paper transition-colors hover:underline underline-offset-4",
+                      tone.text
+                    )}
+                  >
+                    <span>{lnk.label}</span>
+                  </a>
+                </Magnetic>
+              ))}
+            </motion.div>
+          ) : project.link ? (
+            <motion.div variants={beat} className="mt-7">
+              <Magnetic strength={0.35}>
                 <a
-                  key={lnk.label}
-                  href={lnk.url}
+                  href={project.link.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor="LOOK"
-                  aria-label={`${lnk.label} for ${project.title.join(" ")} (opens in a new tab)`}
+                  aria-label={`${project.link.label} for ${project.title.join(" ")} (opens in a new tab)`}
                   className={cn(
                     "inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-paper transition-colors hover:underline underline-offset-4",
                     tone.text
                   )}
                 >
-                  <span>{lnk.label}</span>
+                  <span>{project.link.label}</span>
                 </a>
-              ))}
-            </div>
-          ) : project.link ? (
-            <div className="mt-7">
-              <a
-                href={project.link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-cursor="LOOK"
-                aria-label={`${project.link.label} for ${project.title.join(" ")} (opens in a new tab)`}
-                className={cn(
-                  "inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-paper transition-colors hover:underline underline-offset-4",
-                  tone.text
-                )}
-              >
-                <span>{project.link.label}</span>
-              </a>
-            </div>
+              </Magnetic>
+            </motion.div>
           ) : null}
         </motion.div>
 
         {/* visual — real project screenshot with existing editorial styling */}
         <motion.div
-          style={{ scale: imgScale, y: imgY }}
+          style={{ scale: imgScale, y: imgY, clipPath: imgClip }}
           data-cursor="VIEW"
           className={cn(
             "group relative aspect-[4/3] w-full overflow-hidden border bg-graphite-2 md:w-[62%]",
@@ -172,7 +234,6 @@ export default function ProjectScene({
                           fill
                           className="object-cover object-top"
                           sizes="(max-width: 768px) 100vw, 50vw"
-                          priority
                         />
                       </div>
                       {project.images!.length > 1 && (
@@ -188,7 +249,10 @@ export default function ProjectScene({
                       )}
                     </div>
                   ) : (
-                    /* Web / Desktop screenshot presentation */
+                    /* Web / Desktop screenshot presentation. No `priority`:
+                       every project sits several screens below the fold, so
+                       preloading these only steals bandwidth from the hero
+                       portrait and warns in the console. */
                     <div className="relative h-full w-full rounded-lg overflow-hidden border border-line-strong shadow-2xl bg-black/80">
                       <Image
                         src={project.images![activeImgIdx]}
@@ -196,7 +260,6 @@ export default function ProjectScene({
                         fill
                         className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.02]"
                         sizes="(max-width: 768px) 100vw, 60vw"
-                        priority
                       />
                     </div>
                   )}

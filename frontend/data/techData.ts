@@ -521,10 +521,40 @@ export const aiSpotlight = {
 };
 
 export const architecturalRange = [
-  { step: "01", label: "BROWSER", desc: "Pixel-perfect client rendering & reactive state" },
-  { step: "02", label: "APPLICATION", desc: "TypeScript contracts & SSR framework routing" },
-  { step: "03", label: "APIs & LOGIC", desc: "REST endpoints, auth tokens & websocket events" },
-  { step: "04", label: "DATABASES", desc: "Document collections, relational schemas & caches" },
-  { step: "05", label: "AI & ML", desc: "Neural inferences, multimodal prompts & vision models" },
-  { step: "06", label: "INFRASTRUCTURE", desc: "Containers, CI/CD actions & edge distribution" },
+  {
+    step: "01",
+    label: "BROWSER",
+    desc: "Pixel-perfect client rendering & reactive state",
+    joke: "Looks perfect until someone opens it on their mother's phone.",
+  },
+  {
+    step: "02",
+    label: "APPLICATION",
+    desc: "TypeScript contracts & SSR framework routing",
+    joke: "The compiler is the only one who reads the whole codebase.",
+  },
+  {
+    step: "03",
+    label: "APIs & LOGIC",
+    desc: "REST endpoints, auth tokens & websocket events",
+    joke: "Technically stateless. Emotionally, it remembers everything.",
+  },
+  {
+    step: "04",
+    label: "DATABASES",
+    desc: "Document collections, relational schemas & caches",
+    joke: "The cache is right, until it isn't, and nobody notices for a week.",
+  },
+  {
+    step: "05",
+    label: "AI & ML",
+    desc: "Neural inferences, multimodal prompts & vision models",
+    joke: "Confident answers, occasionally correct ones.",
+  },
+  {
+    step: "06",
+    label: "INFRASTRUCTURE",
+    desc: "Containers, CI/CD actions & edge distribution",
+    joke: "Runs the same everywhere, which is somehow still not true.",
+  },
 ];

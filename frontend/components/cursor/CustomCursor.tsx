@@ -101,11 +101,16 @@ export default function CustomCursor() {
             : hovering
             ? "rgba(242, 238, 232, 0.2)"
             : "var(--color-paper)",
-          borderColor: hovering && !label ? "var(--color-lavender)" : "transparent",
+          // rgba-with-zero-alpha rather than the "transparent" keyword: motion
+          // can't interpolate keywords, and it warned on every hover.
+          borderColor:
+            hovering && !label
+              ? "var(--color-lavender)"
+              : "rgba(169, 156, 194, 0)",
           scale: hovering && !label ? 1.25 : 1,
         }}
         transition={{ type: "spring", stiffness: 400, damping: 28 }}
-        className="flex items-center justify-center rounded-full border shadow-sm"
+        className="flex items-center justify-center rounded-full border border-transparent shadow-sm"
       >
         {label && (
           <span className="font-mono text-[9px] font-medium tracking-widest text-black">

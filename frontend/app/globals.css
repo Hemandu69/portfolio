@@ -109,6 +109,56 @@ button {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* Film grain. Transform-only so it stays on the compositor; the layer is
+   oversized so the shift never exposes an edge. */
+@keyframes grain-drift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-40px, 20px, 0);
+  }
+  40% {
+    transform: translate3d(25px, -35px, 0);
+  }
+  60% {
+    transform: translate3d(-15px, 45px, 0);
+  }
+  80% {
+    transform: translate3d(35px, 15px, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.grain-drift {
+  animation: grain-drift 7s steps(5, end) infinite;
+  will-change: transform;
+}
+
+/* Soft edges for horizontal rails, so items enter and leave rather than
+   being chopped by the viewport. */
+.mask-fade-x {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 8%,
+    black 92%,
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 8%,
+    black 92%,
+    transparent
+  );
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -118,5 +168,10 @@ button {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .grain-drift {
+    animation: none !important;
+    will-change: auto;
   }
 }

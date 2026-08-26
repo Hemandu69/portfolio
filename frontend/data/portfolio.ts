@@ -230,3 +230,63 @@ export const jokes = {
   footer: "Built with questionable decisions and unnecessary attention to detail.",
   footerSub: "The bugs were not consulted during production.",
 };
+
+/**
+ * Ordered section registry. Drives the scroll progress rail and the nav's
+ * active-section state. `id` must match the DOM id on each section.
+ */
+export const sectionMeta = [
+  { id: "top", label: "Top" },
+  { id: "about", label: "About" },
+  { id: "build", label: "Build" },
+  { id: "work", label: "Work" },
+  { id: "stack", label: "Stack" },
+  { id: "experience", label: "History" },
+  { id: "currently", label: "Now" },
+  { id: "contact", label: "Contact" },
+] as const;
+
+/** Small dry notes set in the margin of otherwise plain sections. */
+export const sectionAsides = {
+  build: "Roughly in order of how often I claim to be an expert in them.",
+  work: "Two projects. Both finished enough to show, neither finished enough to stop touching.",
+  stack: "A list like this always looks more organised than the process that produced it.",
+  experience: "A tidy timeline for a sequence of events that was not tidy.",
+  currently: "Accurate as of whenever I last remembered to update this.",
+  contact: "The form works. I've tested it more times than I'd like to admit.",
+};
+
+/** Keyed by buildCategories[].index */
+export const buildAsides: Record<string, string> = {
+  "01": "The part I'd put on a resume.",
+  "02": "The part I'm still actively wrong about.",
+  "03": "The part that consumes the most time.",
+};
+
+/** Parallel to `experience` */
+export const experienceAsides = [
+  "Still ongoing, so this entry keeps getting longer.",
+  "Two years in. The syllabus and I have reached an understanding.",
+  "Retroactively useful, in ways nobody warned me about.",
+];
+
+export const currentlyAside = "Four fields. Three of them are excuses.";
+
+export const techAside =
+  "Every logo here represents at least one evening I'd describe as character-building.";
+
+export const contactAside = "Fill in three fields. I'll do the overthinking from here.";
+
+/**
+ * The typographic marquee band between the projects and the stack. Purely
+ * decorative and aria-hidden, so it can repeat without annoying a screen reader.
+ */
+export const marqueePhrases = [
+  "Shipped",
+  "Refactored",
+  "Shipped again",
+  "Read the docs eventually",
+  "Blamed the cache",
+  "It was the cache",
+];
+

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
+import { registerScroller } from "@/lib/scrollLock";
 
 export default function SmoothScroll() {
   useEffect(() => {
@@ -13,11 +14,17 @@ export default function SmoothScroll() {
     if (prefersReduced || isCoarse) return;
 
     const lenis = new Lenis({
-      duration: 1.1,
-      easing: (t: number) => 1 - Math.pow(1 - t, 3),
-      wheelMultiplier: 1,
-      touchMultiplier: 1,
+      // Slightly longer glide with an exponential settle — the wheel feels
+      // weighted rather than springy, which is what reads as considered.
+      duration: 1.25,
+      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      wheelMultiplier: 0.92,
+      touchMultiplier: 1.4,
     });
+
+    // Lenis mutates real scrollTop, so window "scroll" events still fire and
+    // framer-motion's useScroll stays in sync without extra wiring.
+    registerScroller(lenis);
 
     let rafId: number;
     function raf(time: number) {
@@ -28,6 +35,7 @@ export default function SmoothScroll() {
 
     return () => {
       cancelAnimationFrame(rafId);
+      registerScroller(null);
       lenis.destroy();
     };
   }, []);

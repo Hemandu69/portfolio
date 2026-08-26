@@ -1,10 +1,28 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion, type Variants } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { contactEasterEggs } from "@/data/portfolio";
+import { contactEasterEggs, contactAside } from "@/data/portfolio";
 import EasterEggTrigger from "@/components/easter-eggs/EasterEggTrigger";
+import RevealText from "@/components/motion/RevealText";
+import Magnetic from "@/components/motion/Magnetic";
+import { DUR, EASE, STAGGER } from "@/lib/motion";
+
+/** Fields arrive one after another rather than as a single block. */
+const fieldGroup: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: STAGGER.loose, delayChildren: 0.15 } },
+};
+
+const fieldItem: Variants = {
+  hidden: { opacity: 0, y: 26 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: DUR.base, ease: EASE.out },
+  },
+};
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -245,27 +263,41 @@ export default function Contact() {
   return (
     <section id="contact" className="relative bg-black px-6 py-28 sm:px-10 md:px-16 md:py-40">
       <div className="mx-auto max-w-3xl">
-        <motion.h2
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.6 }}
-          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-          className="font-display text-[15vw] italic leading-[0.88] text-paper sm:text-[9vw] md:text-[6vw]"
-        >
-          Alright.
+        {/* by="word" on single-word lines, so each stays inline and the <br />
+            still does the breaking — the trigger span must remain inline. */}
+        <h2 className="font-display text-[15vw] italic leading-[0.88] text-paper sm:text-[9vw] md:text-[6vw]">
+          <RevealText as="span" by="word" amount={0.5} pad={0.2} duration={DUR.slow}>
+            Alright.
+          </RevealText>
           <br />
-          <EasterEggTrigger id="egg-contact-heading">Your turn.</EasterEggTrigger>
-        </motion.h2>
+          <EasterEggTrigger id="egg-contact-heading">
+            <RevealText
+              as="span"
+              by="word"
+              delay={0.14}
+              amount={0.5}
+              pad={0.2}
+              duration={DUR.slow}
+            >
+              Your turn.
+            </RevealText>
+          </EasterEggTrigger>
+        </h2>
 
-        <motion.p
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.6 }}
-          transition={{ duration: 0.8, delay: 0.1 }}
-          className="mt-8 max-w-md text-sm leading-relaxed text-mute md:text-base"
+          transition={{ duration: DUR.base, delay: 0.25, ease: EASE.out }}
+          className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-12"
         >
-          Got a project? An idea? A suspiciously ambitious side project?
-        </motion.p>
+          <p className="max-w-md text-sm leading-relaxed text-mute md:text-base">
+            Got a project? An idea? A suspiciously ambitious side project?
+          </p>
+          <p className="max-w-[13rem] font-mono text-[11px] italic leading-relaxed text-mute-dim sm:text-right">
+            {contactAside}
+          </p>
+        </motion.div>
 
         <div className="mt-14 min-h-[300px]">
           <AnimatePresence mode="wait">
@@ -273,6 +305,10 @@ export default function Contact() {
               <motion.form
                 key="form"
                 noValidate
+                initial="hidden"
+                whileInView="show"
+                viewport={{ once: true, amount: 0.2 }}
+                variants={fieldGroup}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.4 }}
                 onSubmit={handleSubmit}
@@ -344,27 +380,39 @@ export default function Contact() {
                   required
                 />
 
-                <div className="mt-4 flex flex-wrap items-center gap-6">
-                  <button
-                    type="submit"
-                    data-cursor="SAY HI"
-                    disabled={status === "sending"}
-                    className="group flex items-center gap-3 border border-line-strong px-6 py-3 font-mono text-xs uppercase tracking-[0.2em] text-paper transition-colors hover:border-lavender hover:text-lavender disabled:opacity-50"
-                  >
-                    {status === "sending" ? "Sending…" : "Send it"}
-                    <ArrowRight
-                      size={14}
-                      className="transition-transform group-hover:translate-x-1"
-                    />
-                  </button>
+                <motion.div
+                  variants={fieldItem}
+                  className="mt-4 flex flex-wrap items-center gap-6"
+                >
+                  <Magnetic strength={0.3}>
+                    <button
+                      type="submit"
+                      data-cursor="SAY HI"
+                      disabled={status === "sending"}
+                      className="group relative flex items-center gap-3 overflow-hidden border border-line-strong px-6 py-3 font-mono text-xs uppercase tracking-[0.2em] text-paper transition-colors hover:border-lavender hover:text-lavender disabled:opacity-50"
+                    >
+                      {/* Fill wipes in from the left on hover. Transform-only. */}
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-0 origin-left scale-x-0 bg-lavender/10 transition-transform duration-500 ease-out group-hover:scale-x-100"
+                      />
+                      <span className="relative">
+                        {status === "sending" ? "Sending…" : "Send it"}
+                      </span>
+                      <ArrowRight
+                        size={14}
+                        className="relative transition-transform group-hover:translate-x-1"
+                      />
+                    </button>
+                  </Magnetic>
                   {status === "error" && (
                     <span className="font-mono text-xs text-rust">
                       Well, that went beautifully wrong. Your message is still here. Give it another shot.
                     </span>
                   )}
-                </div>
+                </motion.div>
 
-                <div className="min-h-[1.5rem] flex items-center">
+                <motion.div variants={fieldItem} className="min-h-[1.5rem] flex items-center">
                   <AnimatePresence mode="wait">
                     <motion.p
                       key={msgIdx}
@@ -377,21 +425,34 @@ export default function Contact() {
                       {contactEasterEggs[msgIdx]}
                     </motion.p>
                   </AnimatePresence>
-                </div>
+                </motion.div>
               </motion.form>
             ) : (
               <motion.div
                 key="sent"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.6, ease: EASE.out }}
               >
-                <span className="font-display text-[11vw] italic text-lavender sm:text-[6.5vw] md:text-[4vw] leading-tight block">
-                  And... it&rsquo;s gone.
-                </span>
-                <p className="mt-4 max-w-md text-sm leading-relaxed text-mute md:text-base">
+                <RevealText
+                  as="span"
+                  by="char"
+                  stagger={0.03}
+                  duration={0.9}
+                  amount={0.3}
+                  pad={0.12}
+                  className="font-display text-[11vw] italic text-lavender sm:text-[6.5vw] md:text-[4vw] leading-tight block"
+                >
+                  And… it’s gone.
+                </RevealText>
+                <motion.p
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: DUR.base, delay: 0.55, ease: EASE.out }}
+                  className="mt-4 max-w-md text-sm leading-relaxed text-mute md:text-base"
+                >
                   Your message has successfully escaped into Hemandu&rsquo;s inbox. He&rsquo;s probably reading it right now, pretending he wasn&rsquo;t checking his inbox every five minutes.
-                </p>
+                </motion.p>
               </motion.div>
             )}
           </AnimatePresence>
@@ -421,9 +482,25 @@ function Field({
   error?: string | null;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <label className={`group flex flex-col gap-2 border-b pb-3 transition-colors ${error ? "border-rust" : "border-line focus-within:border-lavender"}`}>
-        <span className={`font-mono text-[10px] uppercase tracking-[0.2em] transition-colors ${error ? "text-rust" : "text-mute-dim group-focus-within:text-lavender"}`}>
+    <motion.div variants={fieldItem} className="flex flex-col gap-1.5">
+      <label
+        className={`group relative flex flex-col gap-2 border-b pb-3 transition-colors ${
+          error ? "border-rust" : "border-line focus-within:border-lavender"
+        }`}
+      >
+        {/* The lavender rule draws in from the left as the field takes focus,
+            instead of the border simply changing colour. */}
+        {!error && (
+          <span
+            aria-hidden="true"
+            className="absolute -bottom-px left-0 h-px w-full origin-left scale-x-0 bg-lavender transition-transform duration-500 ease-out group-focus-within:scale-x-100"
+          />
+        )}
+        <span
+          className={`font-mono text-[10px] uppercase tracking-[0.2em] transition-colors ${
+            error ? "text-rust" : "text-mute-dim group-focus-within:text-lavender"
+          }`}
+        >
           {label}
         </span>
         {textarea ? (
@@ -459,6 +536,6 @@ function Field({
           </motion.p>
         )}
       </AnimatePresence>
-    </div>
+    </motion.div>
   );
 }

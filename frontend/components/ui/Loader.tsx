@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { EASE } from "@/lib/motion";
 
 const loaderJokes = [
   "Negotiating with the CSS.",
@@ -72,26 +73,69 @@ export default function Loader({ onDone }: { onDone?: () => void }) {
     <AnimatePresence>
       {!done && (
         <motion.div
+          // The panel lifts; the type inside leaves first (below), so the exit
+          // reads as a staged curtain call rather than one sliding rectangle.
           exit={{ y: "-100%" }}
-          transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
-          className="fixed inset-0 z-[1000] flex flex-col items-center justify-center bg-black px-6 text-center select-none"
+          transition={{ duration: 0.8, ease: EASE.inOut }}
+          className="fixed inset-0 z-[1000] flex flex-col items-center justify-center overflow-hidden bg-black px-6 text-center select-none"
         >
-          <span className="font-display text-2xl italic text-paper md:text-3xl">
-            Hemandu
-          </span>
+          {/* Faint lavender pool behind the type so the panel isn't flat black. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[60vh] w-[60vh] -translate-x-1/2 -translate-y-1/2 rounded-full bg-lavender/[0.06] blur-[120px]"
+          />
 
-          <motion.p
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.05 }}
-            className="mt-4 max-w-md font-mono text-xs italic tracking-wide text-mute md:text-sm"
+          <motion.div
+            exit={{ y: -44, opacity: 0 }}
+            transition={{ duration: 0.34, ease: EASE.out }}
+            className="relative flex flex-col items-center"
           >
-            {loaderJokes[jokeIdx]}
-          </motion.p>
+            {/* Masked wordmark — same reveal grammar as the rest of the page. */}
+            <span
+              className="inline-block overflow-hidden align-bottom"
+              style={{ paddingBottom: "0.18em", marginBottom: "-0.18em" }}
+            >
+              <motion.span
+                initial={{ y: "110%" }}
+                animate={{ y: "0%" }}
+                transition={{ duration: 0.9, ease: EASE.out }}
+                className="inline-block font-display text-2xl italic text-paper md:text-3xl"
+              >
+                Hemandu
+              </motion.span>
+            </span>
 
-          <span className="mt-4 font-mono text-[10px] tracking-[0.3em] text-mute-dim uppercase">
-            {String(count).padStart(2, "0")} — 100
-          </span>
+            <motion.p
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.25 }}
+              className="mt-4 max-w-md font-mono text-xs italic tracking-wide text-mute md:text-sm"
+            >
+              {loaderJokes[jokeIdx]}
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.4, delay: 0.4 }}
+              className="mt-6 flex flex-col items-center gap-2.5"
+            >
+              {/* The rule is the progress bar — scaleX only, so it stays on the
+                  compositor while the rAF counter ticks. */}
+              <span className="relative block h-px w-40 bg-line">
+                <span
+                  className="absolute inset-0 origin-left bg-paper/70"
+                  style={{ transform: `scaleX(${count / 100})` }}
+                />
+              </span>
+              <span
+                className="font-mono text-[10px] uppercase tracking-[0.3em] text-mute-dim"
+                style={{ fontVariantNumeric: "tabular-nums" }}
+              >
+                {String(count).padStart(2, "0")} — 100
+              </span>
+            </motion.div>
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>
