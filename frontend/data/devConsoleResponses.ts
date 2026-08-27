@@ -1,4 +1,4 @@
-﻿import { person, projects } from "@/data/portfolio";
+import { person, projects } from "@/data/portfolio";
 
 export interface ConsoleResponseResult {
   output: string;
@@ -85,7 +85,7 @@ For a complete list of commands:
 
 For everything else:
 
-Ask me anything. I run on local commands and Gemini AI.`,
+Ask me anything.`,
 ];
 
 const JOKE_RESPONSES = [
@@ -272,7 +272,7 @@ clear     — erase your mistakes
 exit      — leave before things escalate
 
 Other inputs:
-Ask me anything — technical questions, general thoughts, or random text. I am connected to Gemini AI.`,
+Ask me anything — technical questions, general thoughts, or random text.`,
       };
 
     case "about":

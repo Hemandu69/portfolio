@@ -24,7 +24,7 @@ export const buildCategories = [
   {
     index: "02",
     title: "AI / ML",
-    lines: ["B.Tech in AI & ML.", "Gemini API.", "AI-powered features.", "Still a student of it."],
+    lines: ["B.Tech in AI & ML.", "AI-powered features.", "Still a student of it."],
   },
   {
     index: "03",
