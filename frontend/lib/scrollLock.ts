@@ -15,6 +15,7 @@ let locks = 0;
 
 export function registerScroller(instance: Scroller | null) {
   scroller = instance;
+  if (locks > 0) scroller?.stop();
 }
 
 export function lockScroll() {

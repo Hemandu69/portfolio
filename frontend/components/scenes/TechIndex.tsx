@@ -8,7 +8,7 @@ import {
   editorialCategories,
   architecturalRange,
   categoryFeatureMap,
-  TechItem,
+
 } from "@/data/techData";
 import { techAside } from "@/data/portfolio";
 import { TechIcons } from "./tech/TechIcons";
@@ -35,7 +35,7 @@ export default function TechIndex() {
   // Filter items based on active category
   const filteredItems = useMemo(() => {
     return techEcosystem.filter((t) =>
-      t.categories.includes(activeCategory as any)
+      t.categories.some(category => category === activeCategory)
     );
   }, [activeCategory]);
 

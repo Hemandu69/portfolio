@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import RegretReceipt from "@/components/humor/RegretReceipt";
 import CustomCursor from "@/components/cursor/CustomCursor";
 import EasterEggTrigger from "@/components/easter-eggs/EasterEggTrigger";
 
@@ -29,7 +30,8 @@ export default function NotFound() {
 
   useEffect(() => {
     // Pick one random joke safely on client mount
-    setJokeIdx(Math.floor(Math.random() * notFoundJokes.length));
+    const frame = requestAnimationFrame(() => setJokeIdx(Math.floor(Math.random() * notFoundJokes.length)));
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   const fadeUp = {
@@ -49,9 +51,8 @@ export default function NotFound() {
     <>
       <CustomCursor />
 
-      <main className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden bg-black px-6 py-10 sm:px-10 md:px-16 md:py-14">
-        {/* Ambient radial glow */}
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(169,156,194,0.08),transparent_65%)]" />
+      <main className="regret-office relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden bg-black px-6 py-10 sm:px-10 md:px-16 md:py-14">
+
 
         {/* Top Header */}
         <header className="relative z-10 flex items-center justify-between">
@@ -70,7 +71,7 @@ export default function NotFound() {
         </header>
 
         {/* Center Content */}
-        <div className="relative z-10 my-auto flex max-w-4xl flex-col py-8 md:py-12">
+        <div className="relative z-10 my-auto flex max-w-4xl regret-copy flex-col py-8 md:py-12">
           {/* Main Heading */}
           <motion.h1
             custom={0}
@@ -97,7 +98,7 @@ export default function NotFound() {
               height={210}
               unoptimized
               data-cursor="AWKWARD"
-              className="h-auto max-h-[260px] w-auto max-w-[260px] sm:max-w-[280px] rounded-xl object-contain grayscale-[20%] contrast-[1.05]"
+              className="h-auto max-h-[260px] w-auto max-w-[min(260px,100%)] sm:max-w-[280px] rounded-xl object-contain grayscale-[20%] contrast-[1.05]"
             />
           </motion.div>
 
@@ -150,6 +151,8 @@ export default function NotFound() {
             </Link>
           </motion.div>
         </div>
+
+        <RegretReceipt />
 
         {/* Footer info */}
         <footer className="relative z-10 flex flex-col gap-2 font-mono text-[10px] tracking-[0.2em] text-mute-dim sm:flex-row sm:items-center sm:justify-between">

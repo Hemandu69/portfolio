@@ -32,7 +32,16 @@ export default function FloatingNav() {
   useEffect(() => {
     if (!open) return;
     lockScroll();
-    return () => unlockScroll();
+    const desktop = window.matchMedia("(min-width: 640px)");
+    const closeOnResize = () => { if (desktop.matches) setOpen(false); };
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
+    desktop.addEventListener("change", closeOnResize);
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      desktop.removeEventListener("change", closeOnResize);
+      window.removeEventListener("keydown", closeOnEscape);
+      unlockScroll();
+    };
   }, [open]);
 
   // Highlight whichever nav target you're currently inside.
@@ -126,9 +135,9 @@ export default function FloatingNav() {
             </div>
 
             <button
-              aria-label="Open menu"
+              aria-label="Open menu" aria-expanded={open}
               onClick={() => setOpen(true)}
-              className="flex h-7 w-7 items-center justify-center rounded-full border border-line-strong sm:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-line-strong sm:hidden"
             >
               <Plus size={13} className="text-paper" />
             </button>
@@ -152,7 +161,7 @@ export default function FloatingNav() {
               <button
                 aria-label="Close menu"
                 onClick={() => setOpen(false)}
-                className="flex h-7 w-7 items-center justify-center rounded-full border border-line-strong"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-line-strong"
               >
                 <X size={13} className="text-paper" />
               </button>

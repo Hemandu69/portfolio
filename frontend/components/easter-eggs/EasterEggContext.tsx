@@ -41,7 +41,9 @@ export function EasterEggProvider({ children }: { children: React.ReactNode }) {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          setDiscoveredIds(parsed);
+          const known = parsed.filter((id): id is string => typeof id === "string" && Object.prototype.hasOwnProperty.call(EASTER_EGGS, id));
+          const frame = requestAnimationFrame(() => setDiscoveredIds([...new Set(known)]));
+          return () => cancelAnimationFrame(frame);
         }
       }
     } catch {

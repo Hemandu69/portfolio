@@ -24,10 +24,6 @@ export default function JsonLd() {
         "url": "https://hemandu.com/",
         "image": "https://hemandu.com/images/portrait.jpeg",
         "jobTitle": "AI/ML & Full Stack Developer",
-        "worksFor": {
-          "@type": "Organization",
-          "name": "Digital India Corporation",
-        },
         "sameAs": [person.github, person.linkedin],
         "knowsAbout": [
           "Full Stack Development",

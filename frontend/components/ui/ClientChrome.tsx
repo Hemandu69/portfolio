@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Loader from "./Loader";
 import SmoothScroll from "./SmoothScroll";
 import CustomCursor from "@/components/cursor/CustomCursor";
 
 export default function ClientChrome() {
   const [loaded, setLoaded] = useState(false);
+
+  const finishLoading = useCallback(() => setLoaded(true), []);
 
   useEffect(() => {
     console.log(
@@ -18,7 +20,7 @@ export default function ClientChrome() {
 
   return (
     <>
-      <Loader onDone={() => setLoaded(true)} />
+      <Loader onDone={finishLoading} />
       {loaded && <SmoothScroll />}
       <CustomCursor />
     </>

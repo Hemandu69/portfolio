@@ -60,11 +60,11 @@ export const projects: Project[] = [
     index: "01",
     title: ["QUICK", "NOTES"],
     description:
-      "I kept losing notes, so I built an app to lose them more efficiently. A local-first Android notes app with fast search, folders, tags, reminders, attachments, and offline backups.",
+      "I built a local-first Android notes app with fast search, folders, tags, reminders, attachments, and offline backups.",
     tech: ["ANDROID", "KOTLIN", "ROOM / SQLITE", "LOCAL-FIRST", "OFFLINE"],
     tone: "lavender",
     status: "V1.0 · ANDROID · LOCAL-FIRST",
-    note: "v1.0 shipped. Naturally, I immediately started changing it.",
+    note: "Version 1.0 is available on GitHub Releases.",
     images: [
       "/projects/quick-notes/quick-notes-editor.jpg",
       "/projects/quick-notes/quick-notes-settings.jpg",
@@ -85,11 +85,11 @@ export const projects: Project[] = [
     index: "02",
     title: ["MANGA", "PLATFORM"],
     description:
-      "I wanted a manga platform, so naturally I decided building one was easier than finding one.",
+      "I built a manga discovery platform with Next.js and TypeScript, using Cloudflare R2 for storage and GitHub Actions for CI/CD.",
     tech: ["NEXT.JS", "TYPESCRIPT", "CLOUDFLARE R2", "GITHUB ACTIONS", "DOCKER", "CI/CD"],
     tone: "rust",
     status: "BETA · ACTIVELY DEVELOPING",
-    note: "Currently in beta. Please report bugs before I convince myself they're features.",
+    note: "Explore the discovery interface in the live beta.",
     images: [
       "/projects/manga-platform/manga-home.png",
       "/projects/manga-platform/manga-discover.png",
@@ -132,7 +132,7 @@ export const skillsJoke =
 export const experience = [
   {
     year: "2026",
-    period: "July 13 — Present",
+    period: "July 13 – September",
     role: "Full Stack Development Intern",
     org: "Digital India Corporation",
     detail:
@@ -142,7 +142,7 @@ export const experience = [
     year: "2023–27",
     role: "B.Tech, Artificial Intelligence & Machine Learning",
     org: "GGSIPU — University School of Automation & Robotics",
-    detail: "Currently in progress. Ask me again in 2027.",
+    detail: "Final year. Expected graduation in 2027.",
   },
   {
     year: "2021–23",
@@ -265,8 +265,8 @@ export const buildAsides: Record<string, string> = {
 
 /** Parallel to `experience` */
 export const experienceAsides = [
-  "Still ongoing, so this entry keeps getting longer.",
-  "Two years in. The syllabus and I have reached an understanding.",
+  "My mentor can finally turn GitHub notifications back on.",
+  "I trained a model to predict my grades. It asked for better training data.",
   "Retroactively useful, in ways nobody warned me about.",
 ];
 

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { jokes, sectionAsides } from "@/data/portfolio";
 import EasterEggTrigger from "@/components/easter-eggs/EasterEggTrigger";
@@ -11,6 +12,10 @@ import { DUR, EASE } from "@/lib/motion";
 export default function ProjectsIntro() {
   return (
     <section className="relative flex min-h-[60vh] flex-col items-start justify-center gap-4 bg-black px-6 sm:px-10 md:px-16">
+      <div aria-hidden="true" className="duck-review">
+        <Image unoptimized src="/debug-duck.svg" width={88} height={88} alt="" />
+        <span>passed the duck test.</span>
+      </div>
       {/* Two lines, revealed as lines — the statement lands as a statement. */}
       <RevealText
         as="h2"

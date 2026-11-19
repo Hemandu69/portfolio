@@ -69,16 +69,12 @@ export default function Hero() {
   const pillsY = useTransform(scrollYProgress, [0, 0.6], [0, -54]);
   const statusY = useTransform(scrollYProgress, [0, 0.6], [0, -26]);
 
-  const bgOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.4]);
   const cueOpacity = useTransform(scrollYProgress, [0, 0.08], [1, 0]);
 
   return (
-    <section id="top" ref={ref} className="relative min-h-[100dvh] md:h-[190vh]">
+    <section id="top" ref={ref} className="relative min-h-[100dvh] md:h-[125vh]">
       <div className="relative flex min-h-[100dvh] w-full flex-col justify-between px-6 pt-24 pb-8 sm:px-10 md:sticky md:top-0 md:h-screen md:flex-row md:items-center md:overflow-hidden md:px-16 md:py-0">
-        <motion.div
-          style={{ opacity: bgOpacity }}
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_72%_38%,rgba(169,156,194,0.10),transparent_58%)]"
-        />
+
 
         {/* Desktop portrait — asymmetrical, overlapping typography (hidden on mobile) */}
         <motion.div
@@ -119,7 +115,7 @@ export default function Hero() {
               transition={{ duration: DUR.base, delay: CURTAIN_CLEAR, ease: EASE.out }}
               className="inline-block"
             >
-              01 / {person.name.toUpperCase()}
+              {person.name} · {person.location}
             </motion.span>
           </motion.div>
 
@@ -158,7 +154,7 @@ export default function Hero() {
               duration={DUR.base}
               pad={0.22}
             >
-              I build things.
+              Full-stack developer.
             </RevealText>
           </motion.p>
 
@@ -180,7 +176,7 @@ export default function Hero() {
               }}
               className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 font-mono text-[9.5px] uppercase tracking-[0.18em] text-mute-dim sm:gap-x-5 sm:text-[10px]"
             >
-              {["Full Stack", "AI / ML", person.location, person.year].map(
+              {["React + TypeScript", "Kotlin + Android", "AI / ML student"].map(
                 (label, i) => (
                   <motion.span
                     key={label}
@@ -224,6 +220,8 @@ export default function Hero() {
               </motion.p>
             </AnimatePresence>
           </motion.div>
+
+          <a href="#work" data-cursor="VIEW" className="relative inline-flex min-h-11 items-center gap-4 rounded-full border border-lavender/60 bg-graphite px-5 font-mono text-xs text-paper hover:border-paper">Explore my projects <span aria-hidden="true">↘</span></a>
 
           {/* Mobile portrait — controlled aspect ratio beneath content (hidden on desktop) */}
           <motion.div

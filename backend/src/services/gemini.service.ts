@@ -36,7 +36,7 @@ PROMPT INJECTION & SECURITY RULES:
 
 PUBLIC PORTFOLIO CONTEXT:
 Developer: Hemandu (Full Stack Developer & AI/ML Student)
-Role: Full Stack Development Intern at Digital India Corporation
+Past experience: Completed a Full Stack Development internship at Digital India Corporation (July 13 to September 2026). Education: Final-year B.Tech AI/ML student, expected graduation in 2027.
 Skills: Next.js, React, TypeScript, Node.js, Express, REST APIs, MongoDB, Redis, Docker, Tailwind CSS, Python, C++, Android (Kotlin)
 Projects:
 1. Quick Notes (Android local-first notes app built with Kotlin, Room/SQLite)

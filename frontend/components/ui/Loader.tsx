@@ -34,7 +34,7 @@ export default function Loader({ onDone }: { onDone?: () => void }) {
 
   useEffect(() => {
     // Pick ONE random joke safely on client mount
-    setJokeIdx(Math.floor(Math.random() * loaderJokes.length));
+    const chosenJoke = Math.floor(Math.random() * loaderJokes.length);
 
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -52,21 +52,23 @@ export default function Loader({ onDone }: { onDone?: () => void }) {
     const duration = 1100;
     let raf: number;
 
+    let exitTimer: ReturnType<typeof setTimeout>;
     function tick(now: number) {
+      setJokeIdx(chosenJoke);
       const p = Math.min(1, (now - start) / duration);
       setCount(Math.floor(p * 100));
 
       if (p < 1) {
         raf = requestAnimationFrame(tick);
       } else {
-        setTimeout(() => {
+        exitTimer = setTimeout(() => {
           setDone(true);
           onDone?.();
         }, 200);
       }
     }
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => { cancelAnimationFrame(raf); clearTimeout(exitTimer); };
   }, [onDone]);
 
   return (

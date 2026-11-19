@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import RegretReceipt from "@/components/humor/RegretReceipt";
 import CustomCursor from "@/components/cursor/CustomCursor";
 import EasterEggTrigger from "@/components/easter-eggs/EasterEggTrigger";
 
@@ -178,7 +179,7 @@ const badIterations: BadIterationConfig[] = [
     alt: "Final page boss image",
     heading: "YOU ACTUALLY DID IT.",
     subheading: "20 bad decisions.",
-    copy: "I genuinely have nothing left to say. The website has officially given up. Okay. Go outside.",
+    copy: "There are tiny wet footprints where the homepage used to be.",
   },
 ];
 
@@ -222,9 +223,8 @@ export default function BadPage() {
     <>
       <CustomCursor />
 
-      <main className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden bg-black px-6 py-10 sm:px-10 md:px-16 md:py-14 select-none">
-        {/* Ambient radial glow */}
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(169,156,194,0.08),transparent_65%)]" />
+      <main data-regret={Math.floor((step-1)/5)} className="regret-office relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden bg-black px-6 py-10 sm:px-10 md:px-16 md:py-14 select-none">
+
 
         {/* Top Header */}
         <header className="relative z-10 flex items-center justify-between">
@@ -243,7 +243,7 @@ export default function BadPage() {
         </header>
 
         {/* Center Content Area */}
-        <div className="relative z-10 my-auto flex max-w-4xl flex-col py-8 md:py-12">
+        <div className="relative z-10 my-auto flex max-w-4xl regret-copy flex-col py-8 md:py-12">
           {/* Regret Meter & Decision Counter */}
           <div className="mb-4 flex flex-wrap items-center gap-3 sm:gap-4">
             <span className="font-mono text-xs uppercase tracking-[0.2em] text-mute-dim">
@@ -298,15 +298,6 @@ export default function BadPage() {
                     ...but you can still click the other button.
                   </p>
                 </>
-              ) : step >= 20 && branch === "onelast" ? (
-                <>
-                  <h1 className="font-display text-4xl font-light italic leading-[1.08] text-paper sm:text-5xl md:text-6xl lg:text-7xl">
-                    No.
-                  </h1>
-                  <p className="mt-3 font-display text-xl italic text-lavender sm:text-2xl md:text-3xl">
-                    You&rsquo;ve had enough. I am cutting you off.
-                  </p>
-                </>
               ) : (
                 <>
                   <h1 className="font-display text-4xl font-light italic leading-[1.08] text-paper sm:text-5xl md:text-6xl lg:text-7xl">
@@ -331,7 +322,7 @@ export default function BadPage() {
                   priority
                   unoptimized
                   data-cursor="AWKWARD"
-                  className="h-auto max-h-[280px] sm:max-h-[320px] w-auto max-w-[260px] sm:max-w-[320px] rounded-xl object-contain grayscale-[15%] contrast-[1.05]"
+                  className="h-auto max-h-[280px] sm:max-h-[320px] w-auto max-w-[min(260px,100%)] sm:max-w-[320px] rounded-xl object-contain grayscale-[15%] contrast-[1.05]"
                 />
               </div>
 
@@ -381,15 +372,6 @@ export default function BadPage() {
                     Fine.
                     <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
                   </button>
-                ) : step >= 20 && branch === "onelast" ? (
-                  <Link
-                    href="/"
-                    data-cursor="ESCAPE"
-                    className="group flex items-center gap-3 border border-line-strong px-6 py-3.5 font-mono text-xs uppercase tracking-[0.2em] text-paper transition-colors hover:border-lavender hover:text-lavender"
-                  >
-                    Go home now
-                    <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
-                  </Link>
                 ) : step === 2 ? (
                   <>
                     <button
@@ -453,21 +435,20 @@ export default function BadPage() {
                 ) : step >= 20 ? (
                   <>
                     <Link
-                      href="/"
-                      data-cursor="ESCAPE"
+                      href="/bad/duck"
+                      data-cursor="QUACK"
                       className="group flex items-center gap-3 border border-line-strong px-6 py-3.5 font-mono text-xs uppercase tracking-[0.2em] text-paper transition-colors hover:border-lavender hover:text-lavender"
                     >
-                      Fine, I&rsquo;m going home
+                      Follow the webbed footprints
                       <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
                     </Link>
-                    <button
-                      type="button"
-                      onClick={() => setBranch("onelast")}
+                    <Link
+                      href="/"
                       data-cursor="WHY?"
                       className="flex items-center border border-line/40 px-4 py-3.5 font-mono text-xs uppercase tracking-[0.18em] text-mute-dim transition-colors hover:border-rust hover:text-rust"
                     >
-                      One last bad decision
-                    </button>
+                      Go home
+                    </Link>
                   </>
                 ) : (
                   <>
@@ -493,6 +474,8 @@ export default function BadPage() {
             </motion.div>
           </AnimatePresence>
         </div>
+
+        <RegretReceipt step={step} />
 
         {/* Footer info */}
         <footer className="relative z-10 flex flex-col gap-2 font-mono text-[10px] tracking-[0.2em] text-mute-dim sm:flex-row sm:items-center sm:justify-between">

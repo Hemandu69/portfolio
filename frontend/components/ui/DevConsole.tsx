@@ -2,31 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import Image from "next/image";
 import { X } from "lucide-react";
 
+import { lockScroll, unlockScroll } from "@/lib/scrollLock";
 import { getConsoleResponse } from "@/data/devConsoleResponses";
-
-const randomStatusMessages = [
-  "Congratulations. You found the thing nobody was supposed to find.",
-  "Security level: decorative.",
-  "This console does absolutely nothing useful.",
-  "Congratulations on wasting your time productively.",
-  "You weren't supposed to be here. But neither was half the CSS.",
-  "Developer detected. Pretending to know what everything does.",
-  "Everything is under control. Probably.",
-];
-
-const LOADING_MESSAGES = [
-  "[HEMANDU_OS] consulting questionable intelligence...",
-  "[HEMANDU_OS] searching the forbidden documentation...",
-  "[HEMANDU_OS] pretending this was planned...",
-  "[HEMANDU_OS] compiling an unnecessarily confident response...",
-  "[HEMANDU_OS] asking the internet's least trustworthy developer...",
-];
-
-function getRandomLoadingMessage(): string {
-  return LOADING_MESSAGES[Math.floor(Math.random() * LOADING_MESSAGES.length)];
-}
 
 interface CommandEntry {
   id: string;
@@ -37,13 +17,15 @@ interface CommandEntry {
 
 export default function DevConsole() {
   const [isOpen, setIsOpen] = useState(false);
-  const [statusMsg, setStatusMsg] = useState("");
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
   const [inputValue, setInputValue] = useState("");
   const [commandHistory, setCommandHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState<number>(-1);
   const [logs, setLogs] = useState<CommandEntry[]>([]);
   const [isPending, setIsPending] = useState(false);
 
+  const nextEntryId = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -125,19 +107,29 @@ export default function DevConsole() {
     };
   }, [isOpen]);
 
-  // Lock scroll & pick random status message when opening
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-      setStatusMsg(
-        randomStatusMessages[
-          Math.floor(Math.random() * randomStatusMessages.length)
-        ]
-      );
-      setTimeout(() => inputRef.current?.focus(), 50);
-    } else {
-      document.body.style.overflow = "";
+    if (!isOpen) return;
+    const launcher = launcherRef.current;
+    const dialog = dialogRef.current;
+    function keepFocus(event: KeyboardEvent) {
+      if (event.key !== "Tab" || !dialog) return;
+      const controls = dialog.querySelectorAll<HTMLElement>("button:enabled, input:enabled");
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      const active = document.activeElement;
+      if (!dialog.contains(active) || (event.shiftKey ? active === first : active === last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
+      }
     }
+    lockScroll();
+    inputRef.current?.focus();
+    document.addEventListener("keydown", keepFocus);
+    return () => {
+      document.removeEventListener("keydown", keepFocus);
+      unlockScroll();
+      launcher?.focus({ preventScroll: true });
+    };
   }, [isOpen]);
 
   // Auto-scroll console to bottom when logs update
@@ -166,7 +158,7 @@ export default function DevConsole() {
     if (res.action === "clear") {
       setLogs([
         {
-          id: Math.random().toString(36).slice(2),
+          id: String(++nextEntryId.current),
           command: cmd,
           output: res.output,
         },
@@ -178,15 +170,15 @@ export default function DevConsole() {
     if (!res.isUnknownFallback) {
       setLogs((prev) => [
         ...prev,
-        { id: Math.random().toString(36).slice(2), command: cmd, output: res.output },
+        { id: String(++nextEntryId.current), command: cmd, output: res.output },
       ]);
       setInputValue("");
       return;
     }
 
     // AI Request (Unknown / free-form input)
-    const entryId = Math.random().toString(36).slice(2);
-    const loadingText = getRandomLoadingMessage();
+    const entryId = String(++nextEntryId.current);
+    const loadingText = "Thinking…";
 
     setLogs((prev) => [
       ...prev,
@@ -199,6 +191,13 @@ export default function DevConsole() {
     ]);
     setInputValue("");
     setIsPending(true);
+
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    // 26s: the backend budgets up to 12s per Gemini model attempt and may
+    // try two models in sequence before giving up, so an 8s client-side
+    // timeout was aborting requests the backend would have completed.
+    const timeoutId = setTimeout(() => controller.abort(), 26000);
 
     try {
       // Collect history (last 6 items)
@@ -219,13 +218,6 @@ export default function DevConsole() {
           : "https://portfolio.hemandu.com");
       const endpoint = `${baseUrl}/api/developer-console/chat`;
 
-      const controller = new AbortController();
-      abortControllerRef.current = controller;
-      // 26s: the backend budgets up to 12s per Gemini model attempt and may
-      // try two models in sequence before giving up, so an 8s client-side
-      // timeout was aborting requests the backend would have completed.
-      const timeoutId = setTimeout(() => controller.abort(), 26000);
-
       const apiRes = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -233,8 +225,7 @@ export default function DevConsole() {
         signal: controller.signal,
       });
 
-      clearTimeout(timeoutId);
-      abortControllerRef.current = null;
+
 
       const data = await apiRes.json().catch(() => null);
 
@@ -252,7 +243,6 @@ export default function DevConsole() {
         )
       );
     } catch (error) {
-      abortControllerRef.current = null;
       let errorReply = res.output;
       if (error instanceof Error && error.name === "AbortError") {
         errorReply =
@@ -265,7 +255,11 @@ export default function DevConsole() {
         )
       );
     } finally {
-      setIsPending(false);
+      clearTimeout(timeoutId);
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+        setIsPending(false);
+      }
     }
   };
 
@@ -301,6 +295,12 @@ export default function DevConsole() {
   };
 
   return (
+    <>
+      <button ref={launcherRef} type="button" aria-label="Open portfolio chat with the debug duck" title="Consult the debug duck" aria-haspopup="dialog" aria-expanded={isOpen}
+        onClick={() => setIsOpen(true)} data-cursor="QUACK" inert={isOpen}
+        className="duck-launcher fixed bottom-5 right-5 z-50">
+        <Image unoptimized src="/debug-duck.svg" alt="" width="54" height="54" />
+      </button>
     <AnimatePresence>
       {isOpen && (
         <motion.div
@@ -313,6 +313,7 @@ export default function DevConsole() {
         >
           {/* Main Modal Container */}
           <motion.div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label="Developer Console"
@@ -329,11 +330,7 @@ export default function DevConsole() {
                 <span className="text-xs font-bold tracking-widest text-paper">
                   HEMANDU // DEVELOPER CONSOLE
                 </span>
-                <span className="hidden text-[10px] tracking-wider text-mute-dim sm:inline">
-                  STATUS: <span className="text-lavender">probably fine</span> | ENV:{" "}
-                  <span className="text-paper">production</span> | CONFIDENCE:{" "}
-                  <span className="text-rust">questionable</span>
-                </span>
+
               </div>
 
               <button
@@ -350,41 +347,18 @@ export default function DevConsole() {
             {/* Console Scroll Output */}
             <div
               ref={scrollRef}
-              className="flex-1 overflow-y-auto p-5 text-xs sm:text-sm leading-relaxed space-y-4"
+              data-lenis-prevent
+              className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 text-xs sm:text-sm leading-relaxed space-y-4"
             >
-              {/* Random Status Message Banner */}
-              <div className="rounded border border-lavender/30 bg-lavender/10 p-3 text-lavender font-mono">
-                {statusMsg}
-              </div>
-
-              {/* Initial Diagnostic Sequence */}
-              <div className="space-y-1 text-mute">
-                <p className="text-paper font-semibold">&gt; initializing portfolio diagnostics...</p>
-                <p><span className="text-emerald-400">[OK]</span> loading questionable decisions</p>
-                <p><span className="text-emerald-400">[OK]</span> locating unnecessary animations</p>
-                <p><span className="text-emerald-400">[OK]</span> checking caffeine dependency</p>
-                <p><span className="text-emerald-400">[OK]</span> checking open browser tabs</p>
-                <p><span className="text-amber-400">[WARN]</span> too many tabs detected</p>
-                <p><span className="text-amber-400">[WARN]</span> confidence exceeds actual skill level</p>
-                <p><span className="text-rust font-bold">[FAIL]</span> productivity module not found</p>
-              </div>
-
-              {/* System Report */}
-              <div className="rounded border border-line-strong/60 bg-white/[0.02] p-4 text-mute space-y-2">
-                <p className="font-bold tracking-widest text-paper">SYSTEM REPORT</p>
-                <p className="border-b border-line-strong/40 pb-2 text-mute-dim">----------------------------------------</p>
-                <p><strong className="text-paper">Developer:</strong> Hemandu</p>
-                <p><strong className="text-paper">Primary stack:</strong> JavaScript / TypeScript / Next.js / React</p>
-                <p><strong className="text-paper">Current state:</strong> Turning caffeine into questionable architecture.</p>
-                <div className="pt-1">
-                  <strong className="text-paper">Known issues:</strong>
-                  <ul className="list-disc list-inside mt-1 space-y-0.5 text-mute">
-                    <li>Overthinks tiny UI details</li>
-                    <li>Has opinions about spacing</li>
-                    <li>Will absolutely fix something that was already working</li>
-                    <li>&quot;One last change&quot; is statistically unreliable</li>
-                  </ul>
-                </div>
+              <p className="font-display text-2xl text-paper">What would you like to know?</p>
+              <p className="text-mute">Ask about my work or start with a topic below.</p>
+              <div className="flex flex-wrap gap-2">
+                {["projects", "skills", "about"].map(topic => (
+                  <button key={topic} type="button" disabled={isPending} onClick={() => executeCommand(topic)}
+                    className="rounded-full border border-line-strong px-4 py-2 capitalize text-paper hover:border-lavender">
+                    {topic}
+                  </button>
+                ))}
               </div>
 
               {/* Command Logs */}
@@ -392,9 +366,9 @@ export default function DevConsole() {
                 <div key={entry.id} className="space-y-1.5">
                   <div className="flex items-center gap-2 text-paper">
                     <span className="text-lavender">&gt;</span>
-                    <span className="font-semibold">{entry.command}</span>
+                    <span className="min-w-0 wrap-anywhere font-semibold">{entry.command}</span>
                   </div>
-                  <pre className="whitespace-pre-wrap font-mono text-mute text-xs sm:text-sm pl-4">
+                  <pre className="break-words whitespace-pre-wrap font-mono text-mute text-xs sm:text-sm pl-4">
                     {entry.output}
                   </pre>
                 </div>
@@ -415,10 +389,10 @@ export default function DevConsole() {
                   disabled={isPending}
                   placeholder={
                     isPending
-                      ? "consulting questionable intelligence..."
-                      : 'type "help" for absolutely unnecessary information'
+                      ? "Thinking…"
+                      : 'Ask about a project or skill…'
                   }
-                  className="w-full bg-transparent font-mono text-xs sm:text-sm text-paper placeholder:text-mute-dim/60 focus:outline-none disabled:opacity-50"
+                  className="min-w-0 flex-1 bg-transparent font-mono text-base sm:text-sm text-paper placeholder:text-mute-dim/60 focus:outline-none disabled:opacity-50"
                 />
               </div>
 
@@ -431,5 +405,6 @@ export default function DevConsole() {
         </motion.div>
       )}
     </AnimatePresence>
+    </>
   );
 }

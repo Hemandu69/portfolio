@@ -1,29 +1,31 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import DevConsole from "@/components/ui/DevConsole";
 import { EasterEggProvider } from "@/components/easter-eggs/EasterEggContext";
 import EasterEggToast from "@/components/easter-eggs/EasterEggToast";
 import JsonLd from "@/components/seo/JsonLd";
 import "./globals.css";
 
-const fraunces = Fraunces({
+const fraunces = localFont({
   variable: "--font-fraunces",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  weight: "variable",
-  axes: ["opsz", "SOFT", "WONK"],
+  src: [
+    { path: "./fonts/fraunces-italic.woff2", style: "italic", weight: "100 900" },
+    { path: "./fonts/fraunces-normal.woff2", style: "normal", weight: "100 900" }
+  ],
 });
 
-const inter = Inter({
+const inter = localFont({
   variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  src: [
+    { path: "./fonts/inter-normal.woff2", style: "normal", weight: "300 600" }
+  ],
 });
 
-const jetbrains = JetBrains_Mono({
+const jetbrains = localFont({
   variable: "--font-jetbrains",
-  subsets: ["latin"],
-  weight: ["400", "500"],
+  src: [
+    { path: "./fonts/jetbrains_mono-normal.woff2", style: "normal", weight: "400 500" }
+  ],
 });
 
 const siteDescription =

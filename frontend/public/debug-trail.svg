@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Wandering pencil trail, loose coffee rings and rogue bugs in the margins. -->
+  <g stroke="#b4a4cc" opacity=".38" stroke-width="1.8">
+    <path stroke-dasharray="3 8" d="M800 0c0 72-80 80-116 109s-27 79 9 67-8-71-60-32-53 69-97 77M1092 565c-42 26-58 62-39 66s36-39 14-38-60 52-50 94M51 927c3-50 51-43 44-77s-42-19-28 0 36 23 57-5"/>
+    <path d="m542 211-8 12 15 2m460 454 9 11 5-14"/>
+  </g>
+  <g stroke="#d8ab78" opacity=".25" transform="translate(50 186) rotate(-19)">
+    <ellipse rx="88" ry="82" stroke-width="3" stroke-dasharray="351 18 85 81"/>
+    <ellipse cx="3" cy="-2" rx="82" ry="79" stroke-width="1.8" stroke-dasharray="193 35 201 84"/>
+    <circle cx="89" cy="48" r="6"/><circle cx="98" cy="61" r="2"/>
+  </g>
+  <g stroke="#bba8d7" stroke-width="2.4" opacity=".62" transform="translate(520 228) rotate(25)">
+    <rect x="-10" y="-13" width="20" height="27" rx="10"/>
+    <path d="M0-7v17m-8-21-4-6m20 6 4-6m-22 18-7-2m7 8-7 4m27-10 7-2m-7 8 7 4"/>
+  </g>
+  <g stroke="#d3b58a" opacity=".46" stroke-width="2" transform="translate(1080 525) rotate(14)">
+    <path d="m-29-9 60-15-21 43-13-15-9 10-2-17-15-6Zm15 6 45-21L-3 4"/>
+  </g>
+  <g stroke="#c3b4d6" opacity=".45" stroke-width="1.6">
+    <path d="m185 667 3 9 9 3-9 3-3 9-3-9-9-3 9-3Zm785 352 2 7 7 2-7 2-2 7-2-7-7-2 7-2Z"/>
+  </g>
+</svg>

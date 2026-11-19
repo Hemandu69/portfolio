@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --color-black: #0b0a0c;
-  --color-graphite: #131217;
-  --color-graphite-2: #0f0e12;
+  --color-black: #10121a;
+  --color-graphite: #181b27;
+  --color-graphite-2: #141620;
   --color-paper: #f2eee8;
   --color-mute: #9a938c;
-  --color-mute-dim: #5f5a56;
+  --color-mute-dim: #a49ca5;
   --color-lavender: #a99cc2;
   --color-lavender-dim: #6f6580;
   --color-rust: #bd8a5c;
@@ -174,4 +174,104 @@ button {
     animation: none !important;
     will-change: auto;
   }
+}
+
+
+/* One sheet under the full portfolio. The ink and dot pitch continue across
+   section edges, including the bottom of the sticky portrait. */
+.debug-notebook {
+  position: relative;
+  isolation: isolate;
+  background-color: #141721;
+  background-image:
+    url("/debug-trail.svg"),
+    radial-gradient(circle, rgb(194 191 220 / 15%) .8px, transparent 1px),
+    linear-gradient(175deg, #252031 0%, #191c29 17%, #1b2528 42%, #232031 68%, #171c26 92%);
+  background-size: min(95vw, 1400px) auto, 22px 22px, 100% 100%;
+  background-position: center top, center top, center;
+  background-repeat: repeat-y, repeat, no-repeat;
+}
+
+.debug-notebook main > section,
+.debug-notebook > footer {
+  background-color: transparent;
+}
+
+.duck-launcher {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 2px solid #252331;
+  border-radius: 42% 48% 42% 38%;
+  background: #d1c3eb;
+  box-shadow: 0 0 0 2px #efe4fc, 3px 5px 0 #14131d;
+  transform: rotate(-7deg);
+  transition: transform 180ms ease, background-color 180ms ease;
+}
+.duck-launcher:hover, .duck-launcher:focus-visible {
+  transform: rotate(6deg) translateY(-3px);
+  background: #eee3fc;
+}
+.duck-review {
+  position: absolute;
+  right: 12%;
+  top: 22%;
+  display: grid;
+  justify-items: center;
+  transform: rotate(8deg);
+  color: #e2c28d;
+  font: italic 1.1rem var(--font-display), serif;
+}
+.duck-review img { width: 75px; height: auto; }
+@media (max-width: 640px) {
+  .duck-review { position: static; align-self: flex-end; margin-right: .4rem; font-size: .85rem; }
+  .duck-review img { width: 46px; }
+  .debug-notebook { background-size: 130vw auto, 20px 20px, 100% 100%; }
+}
+
+.regret-office {
+  --stamp-ink: #c3a5dc;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 92% 32%, #342c42, transparent 65%), #171722;
+}
+.regret-office[data-regret="1"] { --stamp-ink: #dda982; }
+.regret-office[data-regret="2"] { --stamp-ink: #e29f8e; }
+.regret-office[data-regret="3"] { --stamp-ink: #f0a5af; }
+.regret-office::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent 0 25px, #ddd6ef0b 25px 26px),
+    url("/debug-trail.svg") center top / min(100vw, 1250px) auto repeat-y;
+}
+.regret-office::after {
+  content: "FILED UNDER: WHY"; position: absolute; z-index:-1; right:-.4em; top:12%;
+  padding:.15em .45em; border:.08em double currentColor; transform:rotate(12deg);
+  color:var(--stamp-ink); opacity:.13; font:700 clamp(1.6rem,4vw,5.5rem) var(--font-mono);
+}
+.regret-office[data-regret="1"]::after {content:"SECOND OPINION: ALSO NO";}
+.regret-office[data-regret="2"]::after {content:"WITNESSES PRESENT";}
+.regret-office[data-regret="3"]::after {content:"NO REFUNDS";}
+.regret-receipt {
+  position: relative; align-self:flex-end; width:min(100%, 19rem); margin:1rem 0 2.5rem;
+  padding:1.2rem; color:#332a31; background:#efe2c6;
+  font:.8rem/1.55 var(--font-mono),monospace; transform:rotate(2deg);
+  clip-path:polygon(0 0,100% 0,100% 99%,95% 97%,90% 100%,85% 97%,80% 100%,75% 97%,70% 100%,65% 97%,60% 100%,55% 97%,50% 100%,45% 97%,40% 100%,35% 97%,30% 100%,25% 97%,20% 100%,15% 97%,10% 100%,5% 97%,0 99%);
+}
+.regret-receipt span {font-size:.65rem; letter-spacing:.06em; text-transform:uppercase;}
+.regret-receipt strong {display:block; font:italic 2rem var(--font-display),serif; margin:.4rem 0;}
+.regret-receipt div {display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #847765; margin-top:.75rem; padding-top:.65rem;}
+.regret-receipt i {border:2px solid #874934; color:#874934; padding:0 .4rem; text-transform:uppercase; transform:rotate(-6deg);}
+.regret-office footer {padding-right:4rem; gap:.5rem;}
+@media (min-width:960px) {
+  .regret-office .regret-copy {max-width:min(58vw,65rem);}
+  .regret-receipt {position:absolute; right:6vw; top:36%; max-width:28vw;}
+}
+@media (max-height:620px) and (min-width:768px) {
+  #top {height:auto;}
+  #top > div {position:relative; min-height:34rem; height:auto; padding-block:5rem;}
+}
+.duck-launcher {right:max(1rem,env(safe-area-inset-right)); bottom:max(1rem,env(safe-area-inset-bottom));}
+@media (max-width:400px) {
+  .regret-office {padding-inline:1rem;}
+  .regret-office h1 {overflow-wrap:anywhere;}
 }

@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useFinePointer } from "@/lib/useMediaQuery";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 
 export default function CustomCursor() {
-  const [enabled, setEnabled] = useState(false);
+  const enabled = useFinePointer();
   const [visible, setVisible] = useState(false);
   const [label, setLabel] = useState<string | null>(null);
   const [hovering, setHovering] = useState(false);
@@ -19,10 +20,7 @@ export default function CustomCursor() {
 
   useEffect(() => {
     // Only enable on desktop / mouse devices with fine pointer
-    const isFinePointer = window.matchMedia("(pointer: fine)").matches;
-    if (!isFinePointer) return;
-
-    setEnabled(true);
+    if (!enabled) return;
     document.documentElement.classList.add("cursor-ready");
 
     let lastLabel: string | null = null;
@@ -33,7 +31,7 @@ export default function CustomCursor() {
       x.set(e.clientX);
       y.set(e.clientY);
 
-      if (!visible) setVisible(true);
+      setVisible(true);
 
       const target = e.target as HTMLElement | null;
       if (!target) return;
@@ -75,7 +73,7 @@ export default function CustomCursor() {
       document.removeEventListener("mouseenter", onEnter);
       document.documentElement.classList.remove("cursor-ready");
     };
-  }, [x, y, visible]);
+  }, [x, y, enabled]);
 
   if (!enabled) return null;
 

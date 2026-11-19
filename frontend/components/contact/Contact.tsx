@@ -205,15 +205,14 @@ export default function Contact() {
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
-    // Client-safe random starting index to prevent SSR hydration mismatch
-    setMsgIdx(Math.floor(Math.random() * contactEasterEggs.length));
+    if (shouldReduceMotion) return;
 
     const interval = setInterval(() => {
       setMsgIdx((prev) => (prev + 1) % contactEasterEggs.length);
     }, 3500);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [shouldReduceMotion]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -245,11 +244,12 @@ export default function Contact() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
+        signal: AbortSignal.timeout(30000),
       });
 
       const data = await res.json().catch(() => null);
 
-      if (!res.ok || (data && data.success === false)) {
+      if (!res.ok || data?.success !== true) {
         throw new Error(data?.message || "Failed to deliver message");
       }
 

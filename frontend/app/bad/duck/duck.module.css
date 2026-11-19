@@ -1,0 +1,86 @@
+.desk {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 2rem 1rem 5rem;
+  background: radial-gradient(circle, #514754 1px, transparent 1.4px) 0 0 / 20px 20px, #252334;
+}
+.folder {
+  position: relative;
+  width: min(100%, 48rem);
+  padding: clamp(1rem, 4vw, 2.6rem);
+  background: #eedebb;
+  color: #29232a;
+  border-radius: 4px 12px 8px 4px;
+  box-shadow: 5px 6px #b49d7d, 9px 11px #171520;
+}
+.strip, .score {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font: 600 .73rem var(--font-mono), monospace;
+}
+.strip { align-items: center; border-bottom: 1px solid #968371; text-transform: uppercase; letter-spacing: .08em; }
+.strip a { padding: .8rem 0; text-decoration: underline; }
+.folder h1 { margin: 1.1rem 0 .6rem; font: 500 clamp(2.8rem, 7vw, 4rem)/.95 var(--font-display), serif; letter-spacing: -.045em; }
+.folder h1 em { color: #704039; }
+.lede { margin-bottom: 1rem; }
+.score { margin: .8rem 0; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.arena { position: relative; border: 2px solid #665762; border-radius: 6px; overflow: hidden; }
+.arena svg { width: 100%; height: auto; display: block; touch-action: none; user-select: none; }
+.arena text { font: bold 12px monospace; fill: #383039; }
+.overlay { position: absolute; inset: 0; display: grid; place-items: center; background: #2c263955; }
+.card { color: #362d37; text-align: center; width: min(82%, 20rem); padding: clamp(.65rem, 2vw, 1.4rem); border: 1px solid #7e695a; background: #fff2ce; box-shadow: 4px 5px #665762; transform: rotate(-1deg); }
+.card strong { font: italic 600 clamp(1.6rem,4vw,2.5rem)/1 var(--font-display), serif; }
+.card p { margin: .3rem 0 .6rem; line-height: 1.3; font-size: .9rem; }
+.action { background: #3b3046; color: #fff3d7; padding: .55rem 1.15rem; border-radius: 4px; font-weight: 600; }
+.status { min-height: 3rem; display: flex; gap: .7rem; align-items: center; justify-content: space-between; font-style: italic; }
+.status button { font: .8rem var(--font-mono),monospace; text-decoration: underline; padding: .6rem; }
+.help { font: .73rem/1.6 var(--font-mono),monospace; color: #635661; }
+.folder :focus-visible { outline: 3px solid #98441b; outline-offset: -3px; }
+@media(max-width: 520px) {
+  .desk { padding: 1rem .5rem 4.8rem; }
+  .folder { padding: .75rem; }
+  .arena { margin-inline: -.35rem; }
+}
+.overtime { display:block; margin:.6rem auto 0; font-size:.8rem; text-decoration:underline; }
+.card a.action { display:inline-block; }
+.station { display:grid; justify-items:center; text-align:center; align-content:center; gap:1rem; padding:1.4rem; min-height:18rem; border:2px solid #76655b; border-radius:6px; background:repeating-linear-gradient(0deg,transparent 0 23px,#a79e8d33 23px 24px),#f8edce; }
+.station p { max-width:32rem; }
+.station small { font:600 .8rem var(--font-mono),monospace; }
+.subject { font:italic 600 clamp(1.7rem,4vw,2.6rem)/1.1 var(--font-display),serif; }
+.drawers,.choices { display:grid; gap:.5rem; grid-template-columns:repeat(2,minmax(0,1fr)); width:min(100%,24rem); }
+.station button:not(.action) { padding:.65rem; min-height:44px; border:1px solid #7c6e66; border-radius:4px; background:#dfcfda; color:#342935; }
+.drawers button:disabled { background:#eee3c7; }
+.snackFloor { display:block; width:100%; border:2px solid #716071; border-radius:6px; touch-action:manipulation; user-select:none; }
+
+.golf { width:100%; display:grid; justify-items:center; gap:.8rem; }
+.golf svg { display:block; width:100%; touch-action:none; user-select:none; border-radius:6px; }
+.golf p { min-height:2.5em; }
+
+.bossFight { display:grid; gap:.7rem; justify-items:center; width:100%; }
+.bossFight svg { display:block; width:100%; touch-action:none; user-select:none; font-family:var(--font-mono),monospace; }
+.bossFight p { min-height:2.6em; }
+.bossControls { display:flex; align-items:center; gap:.75rem; }
+.desk {grid-template-columns:minmax(0,1fr); padding-bottom:max(5rem,env(safe-area-inset-bottom));}
+.folder,.station,.drawers,.golf,.bossFight { min-width:0; max-width:100%; }
+.score {flex-wrap:wrap; gap:.4rem .8rem;}
+.folder button,.action {min-height:44px;}
+.strip a {white-space:nowrap;}
+@media(max-width:520px) {
+  .station {padding:.7rem; gap:.7rem;}
+  .drawers button {min-width:0; overflow-wrap:anywhere;}
+  .arena {display:grid;}
+  .arena svg,.overlay {grid-area:1 / 1; align-self:center;}
+  .overlay {position:relative; align-self:stretch; padding:.5rem;}
+  .card {width:min(100%,20rem);}
+  .folder h1 {font-size:clamp(2rem,10vw,3rem);}
+}
+@media (orientation:landscape) and (max-height:520px) {
+  .desk {padding: .65rem 4.5rem 1.5rem 1rem;}
+  .folder {padding:.65rem 1rem;}
+  .folder h1 {font-size:2rem; margin:.4rem 0;}
+  .station {min-height:0; padding:.5rem;}
+  .bossFight svg,.golf svg,.snackFloor {width:auto; max-width:100%; height:auto; max-height:65svh; margin-inline:auto;}
+  .arena {width:min(100%,110svh);}
+}
