@@ -56,27 +56,23 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    id: "quick-notes",
+    id: "sentinelscan",
     index: "01",
-    title: ["QUICK", "NOTES"],
+    title: ["SENTINEL", "SCAN"],
     description:
-      "I built a local-first Android notes app with fast search, folders, tags, reminders, attachments, and offline backups.",
-    tech: ["ANDROID", "KOTLIN", "ROOM / SQLITE", "LOCAL-FIRST", "OFFLINE"],
+      "I built a local web security assessment platform that runs OWASP ZAP behind an outbound firewall, verifies the evidence twice, explains findings in plain language, and generates PDF reports.",
+    tech: ["NEXT.JS", "FASTIFY", "POSTGRESQL", "PRISMA", "OWASP ZAP", "DOCKER"],
     tone: "lavender",
-    status: "V1.0 · ANDROID · LOCAL-FIRST",
-    note: "Version 1.0 is available on GitHub Releases.",
+    status: "FEATURE FREEZE · LOCAL-ONLY",
+    note: "No security score. Finding nothing doesn't mean nothing is there.",
     images: [
-      "/projects/quick-notes/quick-notes-editor.jpg",
-      "/projects/quick-notes/quick-notes-settings.jpg",
+      "/projects/sentinelscan/watchtower-dark.png",
+      "/projects/sentinelscan/watchtower-light.png",
     ],
     links: [
       {
         label: "VIEW SOURCE ↗",
-        url: "https://github.com/Hemandu69/notes-and-cliboard-app",
-      },
-      {
-        label: "DOWNLOAD v1 ↗",
-        url: "https://github.com/Hemandu69/notes-and-cliboard-app/releases",
+        url: "https://github.com/Hemandu69/sentinelscan",
       },
     ],
   },

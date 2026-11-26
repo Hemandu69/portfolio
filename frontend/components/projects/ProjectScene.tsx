@@ -302,7 +302,11 @@ export default function ProjectScene({
             <div className="flex items-center gap-2 rounded-full bg-black/60 px-3 py-1 backdrop-blur-md border border-line">
               <span className={cn("h-2 w-2 rounded-full", tone.dot)} />
               <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-paper/80">
-                {primaryUrl ? "Live Preview" : "Screenshot"}
+                {!primaryUrl
+                  ? "Screenshot"
+                  : primaryUrl.includes("github.com")
+                    ? "Preview · GitHub"
+                    : "Live Preview"}
               </span>
             </div>
 

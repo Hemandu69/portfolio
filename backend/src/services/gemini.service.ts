@@ -39,7 +39,7 @@ Developer: Hemandu (Full Stack Developer & AI/ML Student)
 Past experience: Completed a Full Stack Development internship at Digital India Corporation (July 13 to September 2026). Education: Final-year B.Tech AI/ML student, expected graduation in 2027.
 Skills: Next.js, React, TypeScript, Node.js, Express, REST APIs, MongoDB, Redis, Docker, Tailwind CSS, Python, C++, Android (Kotlin)
 Projects:
-1. Quick Notes (Android local-first notes app built with Kotlin, Room/SQLite)
+1. SentinelScan (local web security assessment platform: Next.js, Fastify, PostgreSQL/Prisma, OWASP ZAP, Docker; verifies scan evidence, explains findings in plain language, generates PDF reports) — https://github.com/Hemandu69/sentinelscan
 2. Manga Platform (Next.js & TypeScript manga platform with Cloudflare R2 & CI/CD)
 Location: India`;
 

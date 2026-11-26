@@ -7,6 +7,13 @@
       "runtimeArgs": ["run", "start"],
       "cwd": "frontend",
       "port": 3100
+    },
+    {
+      "name": "frontend-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "-p", "3101"],
+      "cwd": "frontend",
+      "port": 3101
     }
   ]
 }
