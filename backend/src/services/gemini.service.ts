@@ -40,7 +40,7 @@ Past experience: Completed a Full Stack Development internship at Digital India 
 Skills: Next.js, React, TypeScript, Node.js, Express, REST APIs, MongoDB, Redis, Docker, Tailwind CSS, Python, C++, Android (Kotlin)
 Projects:
 1. SentinelScan (local web security assessment platform: Next.js, Fastify, PostgreSQL/Prisma, OWASP ZAP, Docker; verifies scan evidence, explains findings in plain language, generates PDF reports) — https://github.com/Hemandu69/sentinelscan
-2. Manga Platform (Next.js & TypeScript manga platform with Cloudflare R2 & CI/CD)
+2. RegLens (RBI regulation research assistant for Indian fintech compliance: Next.js, FastAPI, PostgreSQL + pgvector hybrid search, Gemini; cites the exact paragraph for every claim and says "not covered" instead of guessing) — live at https://reg-lens-mu.vercel.app, source https://github.com/Hemandu69/RegLens
 Location: India`;
 
 const FALLBACK_REPLIES = [

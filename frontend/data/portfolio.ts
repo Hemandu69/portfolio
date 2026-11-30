@@ -77,23 +77,29 @@ export const projects: Project[] = [
     ],
   },
   {
-    id: "manga",
+    id: "reglens",
     index: "02",
-    title: ["MANGA", "PLATFORM"],
+    title: ["REG", "LENS"],
     description:
-      "I built a manga discovery platform with Next.js and TypeScript, using Cloudflare R2 for storage and GitHub Actions for CI/CD.",
-    tech: ["NEXT.JS", "TYPESCRIPT", "CLOUDFLARE R2", "GITHUB ACTIONS", "DOCKER", "CI/CD"],
+      "I built an RBI regulation research assistant for fintech compliance teams. It imports RBI directions daily, keeps every version of every paragraph with its dates, and answers questions with a citation on every line.",
+    tech: ["NEXT.JS", "FASTAPI", "POSTGRESQL", "PGVECTOR", "GEMINI", "DOCKER"],
     tone: "rust",
-    status: "BETA · ACTIVELY DEVELOPING",
-    note: "Explore the discovery interface in the live beta.",
+    status: "LIVE · FREE TIER, SLEEPS OVERNIGHT",
+    note: "It reads every RBI direction, paragraph by paragraph, so nobody else has to. Nobody else was going to.",
     images: [
-      "/projects/manga-platform/manga-home.png",
-      "/projects/manga-platform/manga-discover.png",
+      "/projects/reglens/reglens-home.png",
+      "/projects/reglens/reglens-answer.png",
     ],
-    link: {
-      label: "VIEW BETA ↗",
-      url: "https://manga-beta.hemandu.com/",
-    },
+    links: [
+      {
+        label: "VIEW LIVE ↗",
+        url: "https://reg-lens-mu.vercel.app",
+      },
+      {
+        label: "VIEW SOURCE ↗",
+        url: "https://github.com/Hemandu69/RegLens",
+      },
+    ],
   },
 ];
 
